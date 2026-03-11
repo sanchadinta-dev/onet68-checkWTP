@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบดูคะแนนชั่วคราว</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Sarabun', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%); }
+    .card-shadow { box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .captcha-box { background: #f1f5f9; letter-spacing: 8px; user-select: none; border: 2px dashed #cbd5e1; }
+  </style>
+ </head>
+ <body class="h-full gradient-bg">
+  <div id="app" class="min-h-full w-full flex flex-col items-center justify-center p-4">
+    
+    <div id="login-page" class="w-full max-w-md animate-fade-in">
+      <div class="bg-white rounded-3xl card-shadow p-8">
+        <div class="text-center mb-8">
+          <div class="w-20 h-20 mx-auto mb-4 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h1 class="text-2xl font-bold text-gray-800">ระบบดูคะแนนชั่วคราว</h1>
+          <p class="text-gray-500">กรุณากรอกข้อมูลเพื่อตรวจสอบคะแนน</p>
+        </div>
+
+        <form id="search-form" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">เลขบัตรประจำตัวประชาชน</label>
+            <input type="text" id="id-card" maxlength="13" placeholder="เลข 13 หลัก" class="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:border-blue-500 outline-none text-center text-lg tracking-widest" required>
+          </div>
+          
+          <div>
+            <div class="flex items-center justify-between mb-2">
+                <label class="text-sm font-medium text-gray-700">รหัสยืนยัน</label>
+                <button type="button" onclick="generateCaptcha()" class="text-xs text-blue-600 hover:underline">เปลี่ยนรหัส</button>
+            </div>
+            <div id="captcha-display" class="captcha-box w-full py-3 rounded-xl text-2xl font-bold text-gray-600 text-center mb-3"></div>
+            <input type="text" id="captcha-input" maxlength="6" placeholder="กรอกรหัสที่เห็นด้านบน" class="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:border-blue-500 outline-none text-center uppercase" required>
+          </div>
+
+          <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition-transform active:scale-95">🔍 ค้นหาคะแนน</button>
+        </form>
+        <p class="text-center text-gray-400 text-xs mt-8">จัดทำโดย ระบบดูคะแนนชั่วคราว</p>
+        <button onclick="showPage('admin-login-page')" class="block mx-auto mt-4 text-gray-300 text-xs hover:text-blue-400">Admin Login</button>
+      </div>
+    </div>
+
+    <div id="result-page" class="w-full max-w-2xl hidden animate-fade-in">
+        <div class="bg-white rounded-3xl card-shadow p-8">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">ผลคะแนนสอบรายบุคคล</h2>
+            <div class="bg-blue-50 rounded-2xl p-5 mb-6">
+                <p class="text-sm text-blue-600">ชื่อ-นามสกุล:</p>
+                <p id="res-name" class="text-xl font-bold text-gray-800">-</p>
+                <p class="text-sm text-blue-600 mt-3">เลขบัตรประชาชน:</p>
+                <p id="res-id" class="text-lg text-gray-700">-</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="p-4 border-2 border-gray-50 rounded-2xl text-center">
+                    <p class="text-gray-500 text-sm">ภาษาไทย</p>
+                    <p id="s-thai" class="text-2xl font-bold text-blue-600">-</p>
+                </div>
+                <div class="p-4 border-2 border-gray-50 rounded-2xl text-center">
+                    <p class="text-gray-500 text-sm">คณิตศาสตร์</p>
+                    <p id="s-math" class="text-2xl font-bold text-blue-600">-</p>
+                </div>
+                <div class="p-4 border-2 border-gray-50 rounded-2xl text-center">
+                    <p class="text-gray-500 text-sm">วิทยาศาสตร์</p>
+                    <p id="s-sci" class="text-2xl font-bold text-blue-600">-</p>
+                </div>
+                <div class="p-4 border-2 border-gray-50 rounded-2xl text-center">
+                    <p class="text-gray-500 text-sm">ภาษาอังกฤษ</p>
+                    <p id="s-eng" class="text-2xl font-bold text-blue-600">-</p>
+                </div>
+            </div>
+            <button onclick="showPage('login-page')" class="w-full py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200">ย้อนกลับ</button>
+        </div>
+    </div>
+
+    <div id="admin-login-page" class="w-full max-w-md hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 shadow-xl">
+            <h2 class="text-xl font-bold mb-6 text-center">Admin Access</h2>
+            <input type="password" id="admin-pass" placeholder="Password" class="w-full px-4 py-3 border rounded-xl mb-4">
+            <button onclick="adminLogin()" class="w-full py-3 bg-gray-800 text-white rounded-xl">เข้าสู่ระบบ</button>
+            <button onclick="showPage('login-page')" class="w-full mt-2 py-2 text-gray-400 text-sm">ยกเลิก</button>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" class="w-full max-w-4xl hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 shadow-xl">
+            <h2 class="text-2xl font-bold mb-6">ตั้งค่าข้อมูล Google Sheets</h2>
+            <div class="space-y-4">
+                <input type="text" id="sheet-url" placeholder="วาง URL ของ Google Sheets ที่นี่" class="w-full px-4 py-3 border-2 border-blue-100 rounded-xl">
+                <button onclick="importData()" id="import-btn" class="w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700">อัปเดตข้อมูลจาก Sheet</button>
+                <p id="status" class="text-sm text-center font-medium"></p>
+                <div class="mt-6 border-t pt-4">
+                    <p class="text-sm text-gray-500 mb-2">ข้อมูลในระบบปัจจุบัน: <span id="data-count" class="font-bold text-blue-600">0</span> รายชื่อ</p>
+                    <button onclick="showPage('login-page')" class="text-blue-600 font-medium">กลับหน้าหลัก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  </div>
+
+  <script>
+    let studentDatabase = {};
+    let captchaStr = "";
+
+    function showPage(id) {
+        document.querySelectorAll('#app > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function generateCaptcha() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        captchaStr = Array.from({length: 6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+        document.getElementById('captcha-display').innerText = captchaStr;
+    }
+
+    function adminLogin() {
+        if(document.getElementById('admin-pass').value === "1234") { // พาสเวิร์ดเริ่มต้นคือ 1234
+            showPage('admin-dashboard');
+        } else {
+            alert("รหัสผ่านไม่ถูกต้อง");
+        }
+    }
+
+    async function importData() {
+        const url = document.getElementById('sheet-url').value;
+        const btn = document.getElementById('import-btn');
+        const status = document.getElementById('status');
+        
+        const sheetIdMatch = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+        if (!sheetIdMatch) {
+            status.innerText = "URL ไม่ถูกต้อง";
+            status.className = "text-red-500 text-center";
+            return;
+        }
+
+        btn.innerText = "กำลังดึงข้อมูล...";
+        btn.disabled = true;
+
+        try {
+            const sid = sheetIdMatch[1];
+            // ใช้ Google Viz API ดึงเป็น CSV
+            const csvUrl = `https://docs.google.com/spreadsheets/d/${sid}/gviz/tq?tqx=out:csv`;
+            const response = await fetch(csvUrl);
+            const data = await response.text();
+            
+            const rows = data.split('\n').map(row => row.split(',').map(cell => cell.replace(/^"|"$/g, '')));
+            
+            // ล้างข้อมูลเก่า
+            studentDatabase = {};
+            let count = 0;
+
+            for(let i=1; i<rows.length; i++) {
+                const [id, name, thai, math, sci, eng] = rows[i];
+                if(id && id.length >= 13) {
+                    studentDatabase[id.trim()] = {
+                        name: name,
+                        scores: { thai, math, sci, eng }
+                    };
+                    count++;
+                }
+            }
+
+            status.innerText = `นำเข้าสำเร็จ! พบข้อมูล ${count} รายการ`;
+            status.className = "text-green-600 text-center";
+            document.getElementById('data-count').innerText = count;
+
+        } catch (e) {
+            status.innerText = "เกิดข้อผิดพลาดในการดึงข้อมูล";
+            status.className = "text-red-500 text-center";
+        } finally {
+            btn.innerText = "อัปเดตข้อมูลจาก Sheet";
+            btn.disabled = false;
+        }
+    }
+
+    document.getElementById('search-form').onsubmit = function(e) {
+        e.preventDefault();
+        const idInput = document.getElementById('id-card').value.trim();
+        const capInput = document.getElementById('captcha-input').value.toUpperCase();
+
+        if(capInput !== captchaStr) {
+            alert("รหัสยืนยันไม่ถูกต้อง");
+            generateCaptcha();
+            return;
+        }
+
+        const student = studentDatabase[idInput];
+        if(student) {
+            document.getElementById('res-name').innerText = student.name;
+            document.getElementById('res-id').innerText = idInput.replace(/(\d{1})(\d{4})(\d{5})(\d{2})(\d{1})/, "$1-$2-$3-$4-$5");
+            document.getElementById('s-thai').innerText = student.scores.thai;
+            document.getElementById('s-math').innerText = student.scores.math;
+            document.getElementById('s-sci').innerText = student.scores.sci;
+            document.getElementById('s-eng').innerText = student.scores.eng;
+            showPage('result-page');
+        } else {
+            alert("ไม่พบข้อมูลเลขบัตรประชาชนนี้ในระบบ");
+        }
+    };
+
+    // Initialize
+    generateCaptcha();
+  </script>
+ </body>
+</html>
